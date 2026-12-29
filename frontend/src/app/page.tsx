@@ -48,7 +48,7 @@ export default function HomePage() {
         <h1>{clinic.name}</h1>
         <p>{clinic.description}</p>
         <p style={{ color: "#e6fffa", marginBottom: 0 }}>
-          {clinic.address} — {clinic.phone}
+          {clinic.address} — <span dir="ltr" style={{ direction: "ltr", unicodeBidi: "isolate", display: "inline-block" }}>{clinic.phone}</span>
         </p>
       </section>
 
