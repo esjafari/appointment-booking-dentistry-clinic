@@ -1,0 +1,31 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block content %}
+  <h1 class="h4 mb-3">خدمات</h1>
+  {% if grouped_services %}
+    {% for category, services in grouped_services %}
+      <div class="mb-4">
+        <h2 class="h5 text-primary">{{ category.name|default:"سایر" }}</h2>
+        <div class="row g-3">
+          {% for service in services %}
+            <div class="col-md-4">
+              <div class="card service-card h-100">
+                <div class="card-body">
+                  <h3 class="h6 card-title">{{ service.name }}</h3>
+                  <p class="card-text small text-muted">{{ service.description }}</p>
+                  <a class="stretched-link" href="{% url 'web:service-detail' service.pk %}"></a>
+                </div>
+                <div class="card-footer bg-white small">
+                  {{ service.duration_minutes|persian_digits }} دقیقه · {{ service.price|toman }}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>در حال حاضر خدمتی برای نمایش وجود ندارد.</p>
+  {% endif %}
+{% endblock %}

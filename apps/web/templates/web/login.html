@@ -1,0 +1,14 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}ورود به حساب{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">ورود به حساب</h1>
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">ورود</button>
+  </form>
+{% endblock %}

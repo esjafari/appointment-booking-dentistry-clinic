@@ -1,0 +1,71 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}جزئیات نوبت{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">جزئیات نوبت</h1>
+
+  <ul class="list-group mb-3">
+    <li class="list-group-item d-flex justify-content-between">
+      <span>خدمت</span>
+      <span>{{ appointment.service.name }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>کلینیک</span>
+      <span>{{ appointment.business.name }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>شروع</span>
+      <span>{{ appointment.start_time|jalali_date_fa }}، {{ appointment.start_time|date:'H:i'|persian_digits }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>پایان</span>
+      <span>{{ appointment.end_time|jalali_date_fa }}، {{ appointment.end_time|date:'H:i'|persian_digits }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>هزینه</span>
+      <span>{{ appointment.price|toman }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>وضعیت</span>
+      <span class="badge bg-secondary">{{ status_label }}</span>
+    </li>
+    {% if appointment.note %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>یادداشت</span>
+        <span>{{ appointment.note }}</span>
+      </li>
+    {% endif %}
+    {% if appointment.payment_deadline %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>مهلت پرداخت</span>
+        <span>{{ appointment.payment_deadline|jalali_date_fa }}، {{ appointment.payment_deadline|date:'H:i'|persian_digits }}</span>
+      </li>
+    {% endif %}
+    {% if appointment.cancel_reason %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>دلیل لغو</span>
+        <span>{{ appointment.cancel_reason }}</span>
+      </li>
+    {% endif %}
+  </ul>
+
+  <div class="d-flex gap-2 mb-3">
+    {% if pay_allowed %}
+      <form method="post" action="{% url 'web:appointment-pay' appointment.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">{{ pay_button|default:"پرداخت" }}</button>
+      </form>
+    {% endif %}
+    {% if cancel_allowed %}
+      <form method="post" action="{% url 'web:appointment-cancel' appointment.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="reason" value="">
+        <button type="submit" class="btn btn-danger">لغو نوبت</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <a href="{% url 'web:my-appointments' %}" class="btn btn-link px-0">بازگشت به نوبت‌های من</a>
+{% endblock %}

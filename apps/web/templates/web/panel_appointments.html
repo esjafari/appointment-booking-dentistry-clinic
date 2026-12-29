@@ -1,0 +1,80 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}همه نوبت‌ها{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">همه نوبت‌ها</h1>
+
+  <form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-2">
+      <label for="filter-status" class="form-label">وضعیت</label>
+      <select id="filter-status" name="status" class="form-select">
+        <option value="">همه</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="filter-date" class="form-label">تاریخ</label>
+      <input id="filter-date" type="text" name="date" value="{{ date_filter }}" class="form-control" placeholder="YYYY-MM-DD" dir="ltr">
+    </div>
+    <div class="col-md-3">
+      <label for="filter-service" class="form-label">خدمت</label>
+      <select id="filter-service" name="service" class="form-select">
+        <option value="">همه</option>
+        {% for service in services %}
+          <option value="{{ service.pk }}" {% if service_filter == service.pk|stringformat:"s" %}selected{% endif %}>{{ service.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="filter-q" class="form-label">جستجو در نام بیمار</label>
+      <input id="filter-q" type="text" name="q" value="{{ query }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-primary w-100">فیلتر</button>
+    </div>
+  </form>
+
+  {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>بیمار</th>
+            <th>خدمت</th>
+            <th>زمان</th>
+            <th>وضعیت</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.user.full_name|default:appt.user.email }}</td>
+              <td>{{ appt.service.name }}</td>
+              <td>{{ appt.start_time|jalali_date_fa }}، {{ appt.start_time|date:'H:i'|persian_digits }}</td>
+              <td><span class="badge bg-secondary">{{ appt.status|status_label }}</span></td>
+              <td><a href="{% url 'web:panel-appointment-detail' appt.pk %}">جزئیات</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="d-flex gap-2">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}{% if filters_query %}&{{ filters_query }}{% endif %}">قبلی</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}{% if filters_query %}&{{ filters_query }}{% endif %}">بعدی</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="text-muted">{{ empty_message }}</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}دسترسی غیرمجاز{% endblock %}
+
+{% block content %}
+  <div class="text-center py-5">
+    <h1 class="display-6">دسترسی غیرمجاز است.</h1>
+    <p class="text-muted">{{ message|default:"دسترسی غیرمجاز است." }}</p>
+    <a class="btn btn-primary" href="{% url 'web:home' %}">بازگشت به خانه</a>
+  </div>
+{% endblock %}

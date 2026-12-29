@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block content %}
+  <div class="mb-3">
+    <a href="{% url 'web:service-list' %}" class="btn btn-link px-0">بازگشت به خدمات</a>
+  </div>
+  <h1 class="h3 mb-2">{{ service.name }}</h1>
+  <p class="text-muted mb-2">{{ service.category.name|default:"—" }}</p>
+  <p class="mb-3">{{ service.description }}</p>
+  <ul class="list-group mb-3">
+    <li class="list-group-item d-flex justify-content-between">
+      <span>مدت زمان</span>
+      <span>{{ service.duration_minutes|persian_digits }} دقیقه</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>هزینه</span>
+      <span>{{ service.price|toman }}</span>
+    </li>
+  </ul>
+  {% if clinic %}
+    <p><strong>تلفن کلینیک:</strong> {{ clinic.phone }}</p>
+  {% endif %}
+
+  <hr>
+  <h2 class="h5 mb-2">انتخاب تاریخ</h2>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% for chip in date_chips %}
+      <a href="{% url 'web:service-detail' service.pk %}?date={{ chip.jalali }}"
+         class="btn btn-sm {% if chip.selected %}btn-primary active{% else %}btn-outline-primary{% endif %}">
+        {{ chip.label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if selected_date %}
+    {% if slots %}
+      <ul class="list-unstyled d-flex flex-wrap gap-2">
+        {% for slot in slots %}
+          <li>
+            <a class="btn btn-outline-success btn-sm"
+               href="{% url 'web:booking-confirm' service.pk %}?start={{ slot.start_time|date:'c'|urlencode }}">
+              {{ slot.start_time|date:'H:i'|persian_digits }} - {{ slot.end_time|date:'H:i'|persian_digits }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">{{ slot_message }}</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}تایید نوبت{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">تایید نوبت</h1>
+  <p class="mb-1"><strong>خدمت:</strong> {{ service.name }}</p>
+  {% if chosen_jalali %}
+    <p class="mb-3"><strong>زمان:</strong> {{ chosen_jalali }}</p>
+  {% endif %}
+
+  {% if slot_available %}
+    <form method="post" class="card card-body">
+      {% csrf_token %}
+      {{ form.start }}
+      <div class="mb-3">
+        <label class="form-label">یادداشت</label>
+        {{ form.note }}
+      </div>
+      <button type="submit" class="btn btn-primary">ثبت نوبت</button>
+    </form>
+  {% else %}
+    <p class="text-muted">{{ slot_message }}</p>
+  {% endif %}
+{% endblock %}

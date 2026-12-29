@@ -1,0 +1,48 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}خدمات کلینیک{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">خدمات کلینیک</h1>
+
+  {% if grouped_services %}
+    {% for category, services in grouped_services %}
+      <div class="mb-4">
+        <h2 class="h5 text-primary">{{ category.name|default:"سایر" }}</h2>
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>خدمت</th>
+                <th>دسته‌بندی</th>
+                <th>مدت زمان</th>
+                <th>هزینه</th>
+                <th>وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for service in services %}
+                <tr>
+                  <td>{{ service.name }}</td>
+                  <td>{{ service.category.name|default:"—" }}</td>
+                  <td>{{ service.duration_minutes|persian_digits }} دقیقه</td>
+                  <td>{{ service.price|toman }}</td>
+                  <td>
+                    {% if service.is_active %}
+                      <span class="badge bg-success">فعال</span>
+                    {% else %}
+                      <span class="badge bg-secondary">غیرفعال</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted">{{ empty_message }}</p>
+  {% endif %}
+{% endblock %}

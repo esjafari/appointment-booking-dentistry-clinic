@@ -1,0 +1,28 @@
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background-color: #ffffff;
+  color: #1f2933;
+}
+
+a {
+  color: #0f766e;
+}
+
+.service-card {
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  transition: box-shadow 0.15s ease-in-out;
+}
+
+.service-card:hover {
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  background-color: #e0f2fe;
+  color: #075985;
+}

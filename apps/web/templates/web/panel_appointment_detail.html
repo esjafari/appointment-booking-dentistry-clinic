@@ -1,0 +1,117 @@
+{% extends "web/base.html" %}
+{% load static web_filters %}
+
+{% block title %}جزئیات نوبت{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">جزئیات نوبت</h1>
+
+  <ul class="list-group mb-3">
+    <li class="list-group-item d-flex justify-content-between">
+      <span>بیمار</span>
+      <span>{{ appointment.user.full_name|default:appointment.user.email }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>ایمیل</span>
+      <span dir="ltr">{{ appointment.user.email }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>تلفن</span>
+      <span dir="ltr">{{ appointment.user.phone|default:"—" }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>خدمت</span>
+      <span>{{ appointment.service.name }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>کلینیک</span>
+      <span>{{ appointment.business.name }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>شروع</span>
+      <span>{{ appointment.start_time|jalali_date_fa }}، {{ appointment.start_time|date:'H:i'|persian_digits }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>پایان</span>
+      <span>{{ appointment.end_time|jalali_date_fa }}، {{ appointment.end_time|date:'H:i'|persian_digits }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>هزینه</span>
+      <span>{{ appointment.price|toman }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span>وضعیت</span>
+      <span class="badge bg-secondary">{{ status_label }}</span>
+    </li>
+    {% if appointment.note %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>یادداشت</span>
+        <span>{{ appointment.note }}</span>
+      </li>
+    {% endif %}
+    {% if appointment.payment_deadline %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>مهلت پرداخت</span>
+        <span>{{ appointment.payment_deadline|jalali_date_fa }}، {{ appointment.payment_deadline|date:'H:i'|persian_digits }}</span>
+      </li>
+    {% endif %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span>تاریخ ثبت</span>
+      <span>{{ appointment.created_at|jalali_date_fa }}، {{ appointment.created_at|date:'H:i'|persian_digits }}</span>
+    </li>
+    {% if appointment.reminder_sent_at %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>زمان ارسال یادآوری</span>
+        <span>{{ appointment.reminder_sent_at|jalali_date_fa }}، {{ appointment.reminder_sent_at|date:'H:i'|persian_digits }}</span>
+      </li>
+    {% endif %}
+    {% if appointment.cancel_reason %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>دلیل لغو</span>
+        <span>{{ appointment.cancel_reason }}</span>
+      </li>
+    {% endif %}
+  </ul>
+
+  <h2 class="h5 mb-2">عملیات</h2>
+  {% if has_actions %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% if actions.confirm %}
+        <form method="post" action="{% url 'web:panel-appointment-action' appointment.pk 'confirm' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success">تایید نوبت</button>
+        </form>
+      {% endif %}
+      {% if actions.reject %}
+        <form method="post" action="{% url 'web:panel-appointment-action' appointment.pk 'reject' %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="text" name="reason" value="{{ reason }}" class="form-control" placeholder="دلیل (اختیاری)">
+          <button type="submit" class="btn btn-danger">رد نوبت</button>
+        </form>
+      {% endif %}
+      {% if actions.complete %}
+        <form method="post" action="{% url 'web:panel-appointment-action' appointment.pk 'complete' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">تکمیل نوبت</button>
+        </form>
+      {% endif %}
+      {% if actions.no_show %}
+        <form method="post" action="{% url 'web:panel-appointment-action' appointment.pk 'no-show' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-warning">خصم نوبت</button>
+        </form>
+      {% endif %}
+      {% if actions.cancel %}
+        <form method="post" action="{% url 'web:panel-appointment-action' appointment.pk 'cancel' %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="text" name="reason" value="{{ reason }}" class="form-control" placeholder="دلیل (اختیاری)">
+          <button type="submit" class="btn btn-outline-danger">لغو نوبت</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-3">{{ no_valid_action_message }}</p>
+  {% endif %}
+
+  <a href="{% url 'web:panel-appointments' %}" class="btn btn-link px-0">بازگشت به همه نوبت‌ها</a>
+{% endblock %}
