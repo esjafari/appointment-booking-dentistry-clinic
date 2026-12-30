@@ -92,9 +92,9 @@ ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "dentistry"),
-        "USER": os.getenv("POSTGRES_USER", "dentistry"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "dentistry_dev_password"),
+        "NAME": os.getenv("POSTGRES_DB", "dental"),
+        "USER": os.getenv("POSTGRES_USER", "dental"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "dental_dev_password"),
         "HOST": os.getenv("POSTGRES_HOST", "db"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
         "TEST": {

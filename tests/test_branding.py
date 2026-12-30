@@ -38,7 +38,7 @@ class TestBrandingMessages(SimpleTestCase):
 class TestBrandingConfig(SimpleTestCase):
     def test_compose_project_name_and_ports(self):
         content = (settings.BASE_DIR / "docker-compose.yml").read_text(encoding="utf-8")
-        self.assertIn("name: dentistry-clinic", content)
+        self.assertIn("name: dental-clinic-appointment-booking-system", content)
         self.assertIn('"8001:8000"', content)
         self.assertIn('"5001:80"', content)
         self.assertNotIn('"8000:8000"', content)
@@ -47,9 +47,9 @@ class TestBrandingConfig(SimpleTestCase):
 
     def test_env_example_values(self):
         content = (settings.BASE_DIR / ".env.example").read_text(encoding="utf-8")
-        self.assertIn("POSTGRES_DB=dentistry", content)
-        self.assertIn("POSTGRES_USER=dentistry", content)
-        self.assertIn("POSTGRES_PASSWORD=dentistry_dev_password", content)
+        self.assertIn("POSTGRES_DB=dental", content)
+        self.assertIn("POSTGRES_USER=dental", content)
+        self.assertIn("POSTGRES_PASSWORD=dental_dev_password", content)
         self.assertIn("DEFAULT_FROM_EMAIL=noreply@dentist.local", content)
         self.assertNotIn("appointment_db", content)
         self.assertNotIn("appointment_user", content)
@@ -59,8 +59,8 @@ class TestBrandingConfig(SimpleTestCase):
         self.assertEqual(settings.DEFAULT_FROM_EMAIL, "noreply@dentist.local")
         # Django's test runner replaces NAME with the test database name.
         db_name = settings.DATABASES["default"]["NAME"]
-        self.assertEqual(db_name.removeprefix("test_"), "dentistry")
-        self.assertEqual(settings.DATABASES["default"]["USER"], "dentistry")
+        self.assertEqual(db_name.removeprefix("test_"), "dental")
+        self.assertEqual(settings.DATABASES["default"]["USER"], "dental")
 
     def test_readme_has_no_legacy_wording_or_old_ports(self):
         content = (settings.BASE_DIR / "README.md").read_text(encoding="utf-8")
@@ -70,4 +70,4 @@ class TestBrandingConfig(SimpleTestCase):
         self.assertNotIn("localhost:5000", content)
         self.assertIn("localhost:8001", content)
         self.assertIn("localhost:5001", content)
-        self.assertIn("dentistry-clinic", content)
+        self.assertIn("dental-clinic", content)
