@@ -533,3 +533,43 @@ class TestTasks(TestCase):
         self.assertTrue(task.enabled)
         self.assertEqual(task.interval.every, 1)
         self.assertEqual(task.interval.period, "minutes")
+
+    def test_flush_expired_tokens_beat_schedule_exists(self):
+        from django_celery_beat.models import PeriodicTask
+
+        task = PeriodicTask.objects.get(
+            task="apps.accounts.tasks.flush_expired_tokens"
+        )
+        self.assertEqual(task.name, "Flush expired tokens")
+        self.assertTrue(task.enabled)
+        self.assertEqual(task.interval.every, 1)
+        self.assertEqual(task.interval.period, "days")
+
+    def test_flush_expired_tokens_task_deletes_expired_rows(self):
+        from rest_framework_simplejwt.token_blacklist.models import (
+            BlacklistedToken,
+            OutstandingToken,
+        )
+
+        from apps.accounts import tasks as account_tasks
+
+        now = timezone.now()
+        expired = OutstandingToken.objects.create(
+            jti="expired-jti",
+            token="expired-token",
+            expires_at=now - datetime.timedelta(hours=1),
+        )
+        BlacklistedToken.objects.create(token=expired)
+        active = OutstandingToken.objects.create(
+            jti="active-jti",
+            token="active-token",
+            expires_at=now + datetime.timedelta(hours=1),
+        )
+
+        account_tasks.flush_expired_tokens()
+
+        self.assertFalse(OutstandingToken.objects.filter(pk=expired.pk).exists())
+        self.assertFalse(
+            BlacklistedToken.objects.filter(token_id=expired.pk).exists()
+        )
+        self.assertTrue(OutstandingToken.objects.filter(pk=active.pk).exists())
