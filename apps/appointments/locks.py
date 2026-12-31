@@ -121,6 +121,3 @@ class AppointmentLock:
             release_lock(self.client, self.key, self.token)
         return False
 
-
-# Convenience alias matching the prompt's usage.
-appointment_lock = AppointmentLock

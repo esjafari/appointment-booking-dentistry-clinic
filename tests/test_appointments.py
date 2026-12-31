@@ -13,9 +13,9 @@ from django.utils.dateparse import parse_datetime
 from rest_framework.test import APIClient
 
 from apps.appointments.locks import (
+    AppointmentLock,
     _lock_key,
     acquire_lock,
-    appointment_lock,
     release_lock,
 )
 from apps.appointments.models import Appointment
@@ -576,13 +576,13 @@ class TestAppointments(TestCase, _AppointmentBase):
         server = fakeredis.FakeServer()
         fake = fakeredis.FakeRedis(server=server)
         dt = datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc)
-        with appointment_lock(5, dt, redis_client=fake) as lock:
+        with AppointmentLock(5, dt, redis_client=fake) as lock:
             self.assertTrue(lock.acquired)
             self.assertIsNotNone(fake.get(lock.key))
         self.assertIsNone(fake.get(f"lock:appointment:5:{dt.isoformat()}"))
 
         fake.set("lock:appointment:6:2026-01-01T00:00:00+00:00", "x")
-        with appointment_lock(6, dt, redis_client=fake) as lock:
+        with AppointmentLock(6, dt, redis_client=fake) as lock:
             self.assertFalse(lock.acquired)
 
     def test_booking_day_off_and_blocked_time(self):
